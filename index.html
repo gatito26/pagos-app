@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Pagos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f8f6;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-md: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text-muted: #6b6b66;
+    --text-hint: #aaa;
+    --blue-bg: #e6f1fb;
+    --blue-text: #185fa5;
+    --blue-border: #85b7eb;
+    --green-bg: #eaf3de;
+    --green-text: #3b6d11;
+    --red-bg: #fcebeb;
+    --red-text: #a32d2d;
+    --red-border: #f09595;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .container { max-width: 780px; margin: 0 auto; padding: 1.5rem 1rem; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 8px; }
+  .logo { font-size: 20px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .btn { background: var(--surface); border: 0.5px solid var(--border-md); border-radius: var(--radius-md); padding: 8px 14px; font-size: 14px; cursor: pointer; color: var(--text); display: inline-flex; align-items: center; gap: 6px; font-family: inherit; transition: background 0.15s; }
+  .btn:hover { background: var(--bg); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue-border); }
+  .btn-primary:hover { opacity: 0.85; background: var(--blue-bg); }
+  .btn-danger { color: var(--red-text); border-color: var(--red-border); }
+  .btn-danger:hover { background: var(--red-bg); }
+  .groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .group-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.2rem; cursor: pointer; transition: border-color 0.15s; }
+  .group-card:hover { border-color: var(--border-md); }
+  .group-card.active { border: 2px solid var(--blue-border); }
+  .group-name { font-size: 15px; font-weight: 500; margin-bottom: 3px; }
+  .group-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .group-total { font-size: 20px; font-weight: 500; color: var(--blue-text); }
+  .group-count { font-size: 12px; color: var(--text-muted); }
+  .section { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.2rem; margin-bottom: 1rem; }
+  .section-title { font-size: 15px; font-weight: 500; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media(max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 12px; color: var(--text-muted); }
+  .form-group input, .form-group textarea { border: 0.5px solid var(--border-md); border-radius: var(--radius-md); background: var(--bg); color: var(--text); padding: 8px 10px; font-size: 14px; font-family: inherit; outline: none; }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--blue-border); box-shadow: 0 0 0 3px rgba(55,138,221,0.12); }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .stat { background: var(--bg); border-radius: var(--radius-md); padding: 10px; text-align: center; }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .stat-val { font-size: 18px; font-weight: 500; }
+  .stat-val.green { color: var(--green-text); }
+  .payment-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .payment-row:last-child { border-bottom: none; }
+  .avatar { width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: var(--blue-bg); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: var(--blue-text); }
+  .payment-info { flex: 1; min-width: 0; }
+  .payment-email { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .payment-detail { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .payment-amount { font-size: 16px; font-weight: 500; color: var(--green-text); white-space: nowrap; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--radius-md); background: var(--blue-bg); color: var(--blue-text); }
+  .empty { text-align: center; padding: 2rem; color: var(--text-hint); font-size: 14px; }
+  .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--text); color: #fff; padding: 10px 16px; border-radius: var(--radius-md); font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 100; align-items: center; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--surface); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 1.5rem; width: 320px; max-width: 95vw; }
+  .modal-title { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
+  .loader { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--blue-text); border-radius: 50%; animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"><i class="ti ti-credit-card"></i> Registro de Pagos</div>
+    <button class="btn btn-primary" onclick="openNewGroup()"><i class="ti ti-plus"></i> Nuevo grupo</button>
+  </div>
+
+  <div id="groups-grid" class="groups-grid"><div class="empty" style="grid-column:1/-1">Cargando grupos... <span class="loader"></span></div></div>
+
+  <div id="selected-section" style="display:none">
+    <div class="section">
+      <div class="section-title"><i class="ti ti-circle-plus"></i> Registrar pago en <span id="selected-name" style="color:var(--blue-text)"></span></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="pay-email" placeholder="cliente@correo.com">
+        </div>
+        <div class="form-group">
+          <label>Monto (S/)</label>
+          <input type="number" id="pay-amount" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Detalles del pago</label>
+        <textarea id="pay-detail" placeholder="Ej: Cuota enero, servicio mensual..."></textarea>
+      </div>
+      <button class="btn btn-primary" id="pay-btn" onclick="addPayment()" style="width:100%;justify-content:center"><i class="ti ti-check"></i> Registrar pago</button>
+    </div>
+
+    <div class="section">
+      <div id="payment-stats" class="stats"></div>
+      <div class="section-title"><i class="ti ti-list"></i> Historial <span id="payment-count" class="badge"></span></div>
+      <div id="payments-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="new-group-modal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-users"></i> Crear nuevo grupo</div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Nombre del grupo</label>
+      <input type="text" id="group-name-input" placeholder="Ej: Grupo Doc, Grupo Ana...">
+    </div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Descripción (opcional)</label>
+      <input type="text" id="group-desc-input" placeholder="Ej: Clientes zona norte...">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="create-btn" onclick="createGroup()">Crear grupo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api';
+let selectedGroup = null;
+
+function showToast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? '#a32d2d' : '#1a1a18';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function apiFetch(path, opts={}) {
+  const res = await fetch(API + path, { headers: {'Content-Type':'application/json'}, ...opts });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+async function loadGroups() {
+  try {
+    const groups = await apiFetch('/groups');
+    renderGroups(groups);
+  } catch(e) {
+    document.getElementById('groups-grid').innerHTML = '<div class="empty" style="grid-column:1/-1;color:#a32d2d">Error cargando datos. Verifica la configuración.</div>';
+  }
+}
+
+function renderGroups(groups) {
+  const grid = document.getElementById('groups-grid');
+  if (!groups.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><i class="ti ti-users-group" style="font-size:32px;display:block;margin-bottom:8px"></i>Sin grupos aún. Crea tu primer grupo.</div>';
+    return;
+  }
+  grid.innerHTML = groups.map(g => `
+    <div class="group-card ${selectedGroup===g.id?'active':''}" onclick="selectGroup('${g.id}','${g.name.replace(/'/g,"\\'")}')">
+      <div class="group-name">${g.name}</div>
+      <div class="group-desc">${g.description||'Sin descripción'}</div>
+      <div class="group-total">S/ ${parseFloat(g.total||0).toFixed(2)}</div>
+      <div class="group-count">${g.payment_count||0} pago${g.payment_count!=1?'s':''}</div>
+    </div>`).join('');
+}
+
+async function selectGroup(id, name) {
+  selectedGroup = id;
+  document.getElementById('selected-name').textContent = name;
+  document.getElementById('selected-section').style.display = 'block';
+  await loadGroups();
+  await loadPayments();
+}
+
+async function loadPayments() {
+  if (!selectedGroup) return;
+  document.getElementById('payments-list').innerHTML = '<div class="empty"><span class="loader"></span></div>';
+  try {
+    const pays = await apiFetch(`/payments/${selectedGroup}`);
+    renderPayments(pays);
+  } catch(e) { showToast('Error cargando pagos', true); }
+}
+
+function renderPayments(pays) {
+  const total = pays.reduce((s,p) => s + parseFloat(p.amount), 0);
+  document.getElementById('payment-stats').innerHTML = `
+    <div class="stat"><div class="stat-label">Total recaudado</div><div class="stat-val green">S/ ${total.toFixed(2)}</div></div>
+    <div class="stat"><div class="stat-label">Pagos</div><div class="stat-val">${pays.length}</div></div>
+    <div class="stat"><div class="stat-label">Promedio</div><div class="stat-val">S/ ${pays.length?(total/pays.length).toFixed(2):'0.00'}</div></div>`;
+  document.getElementById('payment-count').textContent = pays.length;
+  if (!pays.length) {
+    document.getElementById('payments-list').innerHTML = '<div class="empty"><i class="ti ti-inbox" style="font-size:28px;display:block;margin-bottom:6px"></i>Sin pagos registrados aún</div>';
+    return;
+  }
+  document.getElementById('payments-list').innerHTML = pays.map(p => {
+    const initials = p.email.slice(0,2).toUpperCase();
+    const dt = new Date(p.created_at);
+    const fecha = dt.toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric'}) + ' ' + dt.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="payment-row">
+      <div class="avatar">${initials}</div>
+      <div class="payment-info">
+        <div class="payment-email">${p.email}</div>
+        <div class="payment-detail">${p.details||'Sin detalles'}</div>
+        <div class="payment-detail"><i class="ti ti-clock" style="font-size:12px;vertical-align:-1px"></i> ${fecha}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="payment-amount">S/ ${parseFloat(p.amount).toFixed(2)}</div>
+        <button class="btn btn-danger" style="padding:3px 8px;font-size:12px;margin-top:4px" onclick="deletePayment(${p.id})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function addPayment() {
+  const email = document.getElementById('pay-email').value.trim();
+  const amount = parseFloat(document.getElementById('pay-amount').value);
+  const details = document.getElementById('pay-detail').value.trim();
+  if (!email || isNaN(amount) || amount <= 0) { showToast('Ingresa correo y monto válidos', true); return; }
+  const btn = document.getElementById('pay-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> Guardando...';
+  try {
+    await apiFetch('/payments', { method:'POST', body: JSON.stringify({ group_id: selectedGroup, email, amount, details }) });
+    document.getElementById('pay-email').value = '';
+    document.getElementById('pay-amount').value = '';
+    document.getElementById('pay-detail').value = '';
+    showToast('Pago registrado ✓');
+    await loadGroups();
+    await loadPayments();
+  } catch(e) { showToast('Error al guardar', true); }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-check"></i> Registrar pago';
+}
+
+async function deletePayment(id) {
+  if (!confirm('¿Eliminar este pago?')) return;
+  try {
+    await apiFetch(`/payments/${id}`, { method:'DELETE' });
+    showToast('Pago eliminado');
+    await loadGroups();
+    await loadPayments();
+  } catch(e) { showToast('Error al eliminar', true); }
+}
+
+function openNewGroup() { document.getElementById('new-group-modal').classList.add('open'); }
+function closeModal() { document.getElementById('new-group-modal').classList.remove('open'); }
+
+async function createGroup() {
+  const name = document.getElementById('group-name-input').value.trim();
+  if (!name) { showToast('Ingresa un nombre', true); return; }
+  const btn = document.getElementById('create-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span>';
+  try {
+    const g = await apiFetch('/groups', { method:'POST', body: JSON.stringify({ name, description: document.getElementById('group-desc-input').value.trim() }) });
+    document.getElementById('group-name-input').value = '';
+    document.getElementById('group-desc-input').value = '';
+    closeModal();
+    showToast('Grupo creado ✓');
+    await loadGroups();
+    selectGroup(g.id, g.name);
+  } catch(e) { showToast('Error al crear grupo', true); }
+  btn.disabled = false; btn.innerHTML = 'Crear grupo';
+}
+
+loadGroups();
+</script>
+</body>
+</html>
