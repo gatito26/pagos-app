@@ -1,4 +1,8 @@
-[[ d1_databases ]]
+name = "pagos-app"
+compatibility_date = "2024-01-01"
+pages_build_output_dir = "./public"
+
+[[d1_databases]]
 binding = "DB"
 database_name = "pagos-db"
-database_id = "REEMPLAZA_CON_TU_DATABASE_ID"
+database_id = "105f9d10-aad2-4f45-b366-9deea94e6410"
